@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1230">
+<meta name="robots" content="noindex, nofollow">
+<title>A little universe called us</title>
+<meta name="claude:search" content="A personal New Year keepsake page built like a star atlas. You tap a star to begin, then scroll through photos and videos joined by a constellation line, read handwritten-style notes and a letter, and tap empty frames for future memories. Deep midnight blue with cream paper and gold lines, with music that changes by section.">
+<link rel="preload" href="f-cormorant-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="f-caveat-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Cormorant";src:url(f-cormorant-300.woff2) format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(f-cormorant-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(f-cormorant-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(f-cormorant-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(f-cormorant-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Caveat";src:url(f-caveat-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Caveat";src:url(f-caveat-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Homemade Apple";src:url(f-apple-400.woff2) format("woff2");font-weight:400;font-display:swap}
+
+:root{
+  --night:#0d1230; --deep:#161c44; --violet:#4a4170; --mist:#a8a1c4;
+  --cream:#efe5d0; --paper:#f3ead6; --gold:#cfae6b; --gold-soft:rgba(207,174,107,.55);
+  --ink:#2b2542; --ink-soft:#5a5078;
+  --serif:"Cormorant",Georgia,"Times New Roman",serif;
+  --hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+  --measure:34rem;
+}
+*{box-sizing:border-box}
+html{background:var(--night);-webkit-text-size-adjust:100%;overflow-x:hidden}
+h1,h2,h3,.mem-note,.plate-head .hand,.closing p,#lb .cap{text-wrap:balance}
+body{margin:0;color:var(--cream);font-family:var(--serif);font-weight:500;font-size:1.25rem;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.locked{overflow:hidden;height:100svh}
+img,video{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;z-index:1}
+.hand{font-family:var(--hand);font-weight:400;line-height:1.2}
+
+/* ---------- Plate I · opening ---------- */
+#open{min-height:100svh;display:grid;place-items:center;text-align:center;padding:12vh 1.5rem 14vh;position:relative}
+.open-inner{width:100%;max-width:30rem;position:relative;transition:transform 1.8s cubic-bezier(.55,0,.2,1)}
+body:not(.started) .open-inner{transform:translateY(calc(50svh - 12vh - 44px))}
+#first-star{position:relative;width:88px;height:88px;margin:0 auto;border:0;background:none;cursor:pointer;display:block;border-radius:50%}
+#first-star .core{position:absolute;inset:38px;border-radius:50%;background:#fff6dc;box-shadow:0 0 10px 3px rgba(255,236,190,.9),0 0 34px 10px rgba(207,174,107,.45)}
+#first-star .spike{position:absolute;left:50%;top:50%;width:1px;height:64px;background:linear-gradient(transparent,rgba(255,240,205,.9),transparent);transform:translate(-50%,-50%)}
+#first-star .spike.h{transform:translate(-50%,-50%) rotate(90deg)}
+#first-star .ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--gold-soft);opacity:0;transform:scale(.4)}
+.breathe{animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.18);opacity:.75}}
+.tap-hint{margin:1.2rem 0 0;font-size:1.6rem;color:var(--gold);transition:opacity .6s}
+.started .tap-hint{opacity:0}
+.started #first-star .ring{animation:ring 1.8s ease-out forwards}
+@keyframes ring{to{opacity:0;transform:scale(5)}} 
+.started #first-star .ring{opacity:.9}
+#open-lines{position:absolute;left:50%;top:44px;width:min(92vw,520px);height:min(92vw,520px);transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
+#open-lines line{stroke:var(--gold);stroke-width:.6;opacity:.55;stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
+#open-lines circle{fill:#fff3d6;opacity:0}
+.started #open-lines line{transition:stroke-dashoffset 1.6s cubic-bezier(.6,0,.2,1) var(--d)}
+.started #open-lines line{stroke-dashoffset:0}
+.started #open-lines circle{transition:opacity .8s ease var(--d);opacity:.95}
+.title-block{opacity:0;transform:translateY(8px);transition:opacity 1.6s ease 1.5s,transform 1.6s ease 1.5s;margin-top:2.6rem}
+.started .title-block{opacity:1;transform:none}
+.plate-no{font-style:italic;font-weight:400;color:var(--mist);font-size:1.05rem;margin:0 0 .4rem;letter-spacing:.02em}
+h1{font-weight:300;font-size:clamp(2.9rem,13vw,5.2rem);line-height:.98;margin:0;letter-spacing:-.01em}
+h1 .hand{display:block;font-size:.62em;color:var(--gold);transform:rotate(-4deg) translateX(18%);margin-top:.05em;letter-spacing:0}
+.intro{margin:2.2rem auto 0;max-width:24rem;text-align:left;font-size:1.22rem}
+.intro p{margin:0 0 .9rem}
+.intro .to{font-family:var(--hand);font-size:1.7rem;color:var(--gold);margin-bottom:.4rem}
+.scroll-cue{margin-top:2.4rem;font-size:1.35rem;color:var(--mist);display:inline-flex;flex-direction:column;align-items:center;gap:.3rem}
+.scroll-cue i{display:block;width:1px;height:42px;background:linear-gradient(var(--gold),transparent)}
+
+/* ---------- plates ---------- */
+.plate{padding:18vh 1.25rem 6vh;position:relative}
+.plate-head{max-width:var(--measure);margin:0 auto 2.5rem;text-align:center}
+.plate-head h2{font-weight:300;font-size:clamp(2.3rem,10vw,3.6rem);line-height:1.02;margin:0;letter-spacing:-.005em}
+.plate-head .hand{font-size:1.55rem;color:var(--gold);margin:.8rem 0 0}
+
+/* ---------- Plate II · memories ---------- */
+#gallery{position:relative;max-width:44rem;margin:0 auto;padding:1rem 0 4rem}
+#path{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#path .route{fill:none;stroke:rgba(207,174,107,.22);stroke-width:1;stroke-dasharray:1 7;stroke-linecap:round}
+#path .drawn{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(207,174,107,.6))}
+.month{position:relative;text-align:center;margin:4.5rem 0 2.2rem;font-style:italic;font-weight:400;color:var(--mist);font-size:1.15rem}
+.month span{padding:0 .6rem}
+.month:first-child{margin-top:0}
+.mem{position:relative;margin:0 0 6.5rem;padding:0 1.25rem 0 3.4rem}
+.mem.r{padding:0 3.4rem 0 1.25rem}
+.node{position:absolute;top:.55rem;left:1.1rem;width:18px;height:18px;border-radius:50%;z-index:2}
+.mem.r .node{left:auto;right:1.1rem}
+.node::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(239,229,208,.35);transition:background .6s,box-shadow .6s}
+.mem.lit .node::before{background:#fff5d8;box-shadow:0 0 8px 2px rgba(255,236,190,.9),0 0 22px 6px rgba(207,174,107,.5)}
+.mem-head{margin-bottom:1.1rem}
+.mem.r .mem-head,.mem.r .mem-note{text-align:right}
+.mem time{display:block;color:var(--mist);font-size:1.02rem;font-weight:500}
+.mem h3{margin:.1rem 0 0;font-style:italic;font-weight:500;font-size:clamp(1.65rem,6.6vw,2.15rem);line-height:1.12}
+.mem-note{font-family:var(--hand);font-size:1.6rem;color:var(--gold);margin:1.1rem 0 0;line-height:1.2}
+.frames{position:relative}
+.frame{margin:0;position:relative;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.frame img,.frame video{width:100%;height:100%;object-fit:cover}
+.frame figcaption{font-family:var(--hand);font-size:1.3rem;line-height:1.15}
+html.js .mem .frame img,html.js .mem .frame video{filter:blur(7px) brightness(.45) saturate(.3);transition:filter 1.6s ease}
+html.js .mem.lit .frame img,html.js .mem.lit .frame video{filter:none}
+
+/* eyepiece */
+.look-eyepiece .frame{width:min(76vw,330px);aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto;
+  box-shadow:0 0 0 1px var(--gold),0 0 0 9px #0a0e28,0 0 0 10px rgba(207,174,107,.35),0 30px 70px rgba(0,0,0,.55)}
+.look-eyepiece .frame::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:linear-gradient(rgba(239,229,208,.22),rgba(239,229,208,.22)) center/1px 100% no-repeat,linear-gradient(90deg,rgba(239,229,208,.22),rgba(239,229,208,.22)) center/100% 1px no-repeat,radial-gradient(circle,transparent 62%,rgba(10,14,40,.55) 100%)}
+.look-eyepiece .frame figcaption{display:none}
+
+/* polaroid */
+.polaroid{background:var(--paper);padding:10px 10px 0;width:min(72vw,310px);box-shadow:0 18px 40px rgba(0,0,0,.45);transform:rotate(var(--r,-2deg))}
+.polaroid .pic{aspect-ratio:var(--ar,4/5);overflow:hidden;background:#1a1a2a}
+.polaroid figcaption{color:var(--ink);padding:.45rem .2rem .7rem;min-height:2.6rem;font-size:1.35rem}
+.mem.r .polaroid{margin-left:auto}
+.look-polaroid .frame{margin:0 auto}
+
+/* clipping */
+.clip{position:relative;width:min(70vw,300px);transform:rotate(var(--r,1.5deg))}
+.clip .paper{background:var(--paper);padding:9px;box-shadow:0 16px 36px rgba(0,0,0,.4);
+  clip-path:polygon(0 2%,6% 0,12% 1.5%,19% .2%,27% 1.8%,35% .4%,44% 1.6%,52% 0,61% 1.4%,69% .3%,78% 1.9%,86% .5%,94% 1.5%,100% .4%,99.2% 10%,100% 22%,99% 35%,100% 48%,99.3% 60%,100% 74%,99.1% 87%,100% 99%,93% 100%,85% 98.6%,76% 100%,67% 98.8%,58% 100%,49% 98.5%,40% 100%,31% 98.7%,22% 100%,13% 98.6%,5% 100%,0 98.8%,.8% 86%,0 73%,.9% 61%,0 48%,.7% 36%,0 23%,.8% 11%)}
+.clip .pic{aspect-ratio:var(--ar,4/5);overflow:hidden}
+.clip .tape{position:absolute;top:-12px;left:50%;width:86px;height:26px;transform:translateX(-50%) rotate(-4deg);background:rgba(239,229,208,.55);z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.clip figcaption{position:absolute;bottom:-2.1rem;left:.4rem;color:var(--gold);font-size:1.35rem;white-space:nowrap}
+.look-clipping .frame{margin:0 auto}
+
+/* status */
+.look-status .frames{display:flex;align-items:flex-end;justify-content:center;gap:0}
+.status{width:min(60vw,262px);aspect-ratio:540/868;border-radius:24px;overflow:hidden;border:1px solid var(--gold-soft);box-shadow:0 24px 60px rgba(0,0,0,.55);flex:none;position:relative;z-index:1}
+.status figcaption{display:none}
+.look-status .frames{padding-bottom:2.8rem}
+.look-status .clip{width:min(42vw,184px);margin:0 0 -2.2rem -1.8rem;z-index:2;--r:5deg}
+
+/* strip */
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 1.25rem 20px;margin:0 -1.25rem;scrollbar-width:none;
+  background-color:#070a1c;
+  background-image:repeating-linear-gradient(90deg,transparent 0 9px,rgba(239,229,208,.2) 9px 17px),repeating-linear-gradient(90deg,transparent 0 9px,rgba(239,229,208,.2) 9px 17px);
+  background-size:100% 6px,100% 6px;background-position:0 7px,0 calc(100% - 7px);background-repeat:repeat-x;background-attachment:local}
+.mem.r .strip,.mem .strip{margin-left:-3.4rem;margin-right:-1.25rem;padding-left:3.4rem}
+.mem.r .strip{margin-left:-1.25rem;margin-right:-3.4rem;padding-left:1.25rem;padding-right:3.4rem}
+.strip::-webkit-scrollbar{display:none}
+.strip .frame{flex:none;height:min(58vh,340px);aspect-ratio:var(--ar,3/4);scroll-snap-align:center;background:#111}
+.strip .frame figcaption{position:absolute;left:0;right:0;bottom:0;padding:1.8rem .6rem .45rem;color:var(--cream);background:linear-gradient(transparent,rgba(7,10,28,.82));font-size:1.3rem}
+.strip-hint{font-family:var(--hand);color:var(--mist);font-size:1.2rem;margin:.5rem 0 0}
+.mem.r .strip-hint{text-align:right}
+
+/* scatter */
+.look-scatter .frames{display:grid;grid-template-columns:1fr 1fr;gap:3.2rem .9rem;padding-bottom:2.4rem;align-items:start}
+.look-scatter .clip{width:auto}
+.look-scatter .clip:nth-child(2){margin-top:2.6rem}
+.look-scatter .clip:nth-child(3){grid-column:1 / -1;width:56%;margin:-.4rem auto 0}
+
+.sound{position:absolute;right:.6rem;top:.6rem;z-index:3;border:1px solid var(--gold-soft);background:rgba(13,18,48,.72);border-radius:2rem;padding:.2rem .75rem;font-family:var(--hand);font-size:1.15rem;color:var(--cream);cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sound[aria-pressed="true"]{background:var(--gold);color:var(--night)}
+
+/* far map */
+.far{max-width:var(--measure);margin:2rem auto 0;text-align:center}
+.far svg{width:min(72vw,300px);height:auto;overflow:visible}
+.far line{stroke:var(--gold);stroke-width:.7;opacity:.6}
+.far circle{fill:#fff3d6;cursor:pointer;stroke:transparent;stroke-width:14}
+.far p{font-family:var(--hand);font-size:1.45rem;color:var(--mist);margin:.6rem 0 0}
+
+/* ---------- Plate III · little things ---------- */
+.notes{max-width:32rem;margin:0 auto;background:var(--paper);color:var(--ink);padding:2.2rem 1.3rem 2.4rem 3rem;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.5);
+  background-image:linear-gradient(90deg,transparent 2.05rem,rgba(207,174,107,.7) 2.05rem 2.15rem,transparent 2.15rem),repeating-linear-gradient(transparent 0 2.2rem,rgba(74,65,112,.13) 2.2rem calc(2.2rem + 1px));transform:rotate(-.6deg)}
+.notes::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 0,transparent 60%,rgba(120,96,60,.12))}
+.notes h3{font-weight:500;font-style:italic;font-size:1.6rem;margin:0 0 1.4rem;line-height:1.2}
+.entry{position:relative;margin:0 0 1.55rem}
+.entry .star{position:absolute;left:-2.35rem;top:.3rem;width:16px;height:16px}
+.entry .star path{fill:transparent;stroke:var(--gold);stroke-width:1.2;transition:fill .8s}
+.entry.seen .star path{fill:var(--gold)}
+.entry p{margin:0;font-size:1.28rem;line-height:1.45}
+.entry .margin{display:block;font-family:var(--hand);color:var(--violet);font-size:1.45rem;line-height:1.15;margin-top:.25rem;transform:rotate(-1deg);transform-origin:left}
+html.js .entry .margin{clip-path:inset(0 100% 0 0);transition:clip-path 1.4s ease .25s}
+html.js .entry.seen .margin{clip-path:inset(0 0 0 0)}
+.entry.last{margin-top:2.2rem;padding-top:1.4rem;border-top:1px solid rgba(74,65,112,.25)}
+.entry.last p{font-size:1.45rem;font-style:italic}
+.s-shape{margin:2rem auto 0;text-align:center}
+.s-shape svg{width:130px;height:auto;overflow:visible}
+.s-shape line{stroke:var(--violet);stroke-width:1;opacity:.6;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);transition:stroke-dashoffset 1s ease var(--d)}
+.s-shape.on line{stroke-dashoffset:0}
+.s-shape circle{fill:var(--gold)}
+.s-shape p{font-family:var(--hand);color:var(--ink-soft);font-size:1.4rem;margin:.4rem 0 0}
+
+/* ---------- Plate IV · letter ---------- */
+.letter-wrap{max-width:33rem;margin:0 auto}
+.envelope{background:var(--paper);color:var(--ink);position:relative;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.env-top{padding:2rem 1.5rem 1.6rem;text-align:center;position:relative}
+.seal{width:64px;height:64px;border-radius:50%;margin:0 auto .9rem;display:grid;place-items:center;font-style:italic;font-size:1.9rem;color:#f7ecd2;
+  background:radial-gradient(circle at 35% 30%,#d9b979,#a9843f 70%,#8c6b30);box-shadow:inset 0 0 0 3px rgba(255,240,205,.25),0 3px 6px rgba(0,0,0,.25)}
+.env-top p{margin:0}
+.env-top .for{font-style:italic;font-size:1.45rem}
+.env-top .when{font-family:var(--hand);font-size:1.35rem;color:var(--ink-soft)}
+.open-btn{margin-top:1.1rem;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:.55rem 1.3rem;border-radius:2rem;cursor:pointer;font-weight:500;font-size:1.1rem}
+.open-btn:hover{background:var(--ink);color:var(--paper)}
+.letter-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows 1.4s cubic-bezier(.5,0,.2,1)}
+.envelope.open .letter-body{grid-template-rows:1fr}
+.letter-body>div{overflow:hidden}
+.letter-text{padding:.4rem 1.6rem 2.4rem;border-top:1px solid rgba(74,65,112,.18);
+  background:linear-gradient(transparent calc(33% - 1px),rgba(74,65,112,.08) 33%,transparent calc(33% + 2px),transparent calc(66% - 1px),rgba(74,65,112,.08) 66%,transparent calc(66% + 2px))}
+.letter-text .dateline{font-style:italic;color:var(--ink-soft);font-size:1.05rem;margin:1.4rem 0 1.3rem;text-align:right}
+.letter-text p{margin:0 0 1.05rem;font-size:1.26rem;line-height:1.6}
+.letter-text .greet{font-family:var(--hand);font-size:1.9rem;line-height:1;margin-bottom:1.1rem;color:var(--ink)}
+.sign{margin-top:1.6rem}
+.sign .yours{font-style:italic;margin:0 0 .2rem}
+.sign .name{font-family:"Homemade Apple",var(--hand);font-size:1.05rem;line-height:1.9;color:var(--violet);margin:0}
+.capsule{margin:3rem auto 0;max-width:24rem;text-align:center;border:1px dashed var(--gold-soft);padding:1.6rem 1.2rem;border-radius:4px;position:relative}
+.capsule h3{font-weight:500;font-style:italic;font-size:1.5rem;margin:0}
+.capsule .count{color:var(--mist);margin:.3rem 0 1rem;font-size:1.1rem}
+.capsule button{border:1px solid var(--gold-soft);background:transparent;padding:.5rem 1.2rem;border-radius:2rem;cursor:pointer;color:var(--cream)}
+.capsule .reply{font-family:var(--hand);color:var(--gold);font-size:1.45rem;margin:1rem 0 0;min-height:1.7rem}
+.capsule.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.capsule .later{display:none;text-align:left;margin-top:1.2rem;background:var(--paper);color:var(--ink);padding:1.3rem 1.2rem}
+.capsule.opened .later{display:block}
+.capsule .later p{margin:0 0 .8rem;font-size:1.2rem}
+
+/* ---------- Plate V · unwritten ---------- */
+.future{max-width:40rem;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.2rem 1.1rem;padding:0 .2rem}
+.slot{border:0;background:none;padding:0;cursor:pointer;text-align:center;transform:rotate(var(--r,0deg));-webkit-tap-highlight-color:transparent}
+.slot .pf{background:rgba(239,229,208,.06);padding:8px 8px 0;border:1px solid rgba(239,229,208,.14);transition:background .6s,border-color .6s}
+.slot .hole{aspect-ratio:1;border:1px dashed rgba(207,174,107,.5);display:grid;place-items:center;position:relative;overflow:hidden}
+.slot .hole img{width:100%;height:100%;object-fit:cover}
+.slot .mini{width:9px;height:9px;border-radius:50%;border:1px solid var(--gold-soft);transition:all .7s}
+.slot .not-yet{position:absolute;inset:auto 0 18%;font-family:var(--hand);color:var(--gold);font-size:1.4rem;opacity:0;transition:opacity .6s}
+.slot .label{display:block;font-family:var(--hand);font-size:1.3rem;line-height:1.15;color:var(--cream);padding:.5rem .2rem .7rem;min-height:3.4rem}
+.slot.waiting .pf{background:rgba(239,229,208,.1);border-color:var(--gold-soft)}
+.slot.waiting .mini{background:#fff3d6;border-color:#fff3d6;box-shadow:0 0 10px 3px rgba(255,236,190,.7)}
+.slot.waiting .not-yet{opacity:1}
+.slot.filled .pf{background:var(--paper)}
+.slot.filled .label{color:var(--ink)}
+.add{max-width:26rem;margin:3.2rem auto 0;text-align:center}
+.add label{display:block;font-style:italic;font-size:1.3rem;margin-bottom:.6rem}
+.add .row{display:flex;gap:.5rem}
+.add input{flex:1;min-width:0;background:rgba(239,229,208,.08);border:1px solid rgba(239,229,208,.25);color:var(--cream);font:inherit;font-size:1.1rem;padding:.55rem .8rem;border-radius:2rem}
+.add input::placeholder{color:rgba(239,229,208,.45)}
+.add button{border:1px solid var(--gold);background:var(--gold);color:var(--night);padding:.5rem 1.1rem;border-radius:2rem;cursor:pointer;font-weight:500}
+.add small{display:block;color:var(--mist);font-size:.98rem;margin-top:.6rem}
+.add a{color:var(--gold)}
+.closing{max-width:26rem;margin:16vh auto 0;text-align:center;padding:0 .5rem}
+.closing svg{width:min(80vw,340px);height:auto;overflow:visible;margin-bottom:2.4rem}
+.closing svg .l{stroke:var(--gold);stroke-width:.7;opacity:.55}
+.closing svg .f{fill:none;stroke:var(--gold-soft);stroke-width:.8}
+.closing svg .fl{stroke:var(--gold-soft);stroke-width:.6;stroke-dasharray:2 3}
+.closing p{margin:0 0 1rem;font-size:1.35rem}
+.closing .map-key{font-size:1.35rem;color:var(--mist);margin:-1.2rem 0 3rem}
+.closing .last{font-family:var(--hand);font-size:2.1rem;color:var(--gold);margin-top:1.6rem}
+footer{position:relative;z-index:1;text-align:center;color:var(--mist);font-style:italic;font-size:1rem;padding:10vh 1rem 8rem}
+
+/* ---------- player + lightbox ---------- */
+#player{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:40;display:flex;align-items:center;gap:.6rem;
+  background:rgba(13,18,48,.82);border:1px solid rgba(207,174,107,.35);border-radius:2rem;padding:.35rem .45rem .35rem 1rem;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .8s cubic-bezier(.3,.7,.2,1);max-width:calc(100vw - 24px)}
+#player.show{transform:translate(-50%,0)}
+#player .np{font-size:1rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#player .np em{font-style:italic;color:var(--gold)}
+#player .np span{color:var(--mist)}
+#mute{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);background:transparent;cursor:pointer;display:grid;place-items:center}
+#mute svg{width:16px;height:16px;fill:var(--cream)}
+#lb{position:fixed;inset:0;z-index:80;background:rgba(5,7,20,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:3.5rem 1rem 1.5rem}
+#lb.on{display:flex}
+#lb .media{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#lb img,#lb video{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#lb .cap{text-align:center;max-width:30rem;padding:1rem .5rem 0}
+#lb .cap time{color:var(--mist);font-size:1rem;display:block}
+#lb .cap b{font-style:italic;font-weight:500;font-size:1.35rem;display:block}
+#lb .cap .hand{color:var(--gold);font-size:1.4rem}
+#lb button{position:absolute;border:1px solid rgba(239,229,208,.3);background:rgba(13,18,48,.6);color:var(--cream);width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:1.3rem;line-height:1}
+#lb .x{top:max(10px,env(safe-area-inset-top));right:12px}
+#lb .prev{left:10px;top:50%}
+#lb .next{right:10px;top:50%}
+
+@media (min-width:760px){
+  body{font-size:1.32rem}
+  .mem{padding:0 18% 0 5.5rem}.mem.r{padding:0 5.5rem 0 18%}
+  .node{left:2.6rem}.mem.r .node{right:2.6rem}
+  .mem .strip{margin-left:-5.5rem;padding-left:5.5rem;margin-right:-18%}
+  .mem.r .strip{margin-right:-5.5rem;padding-right:5.5rem;margin-left:-18%}
+  .future{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #lb .prev{left:24px}#lb .next{right:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html.js .mem .frame img,html.js .mem .frame video{filter:none}
+  html.js .entry .margin{clip-path:none}
+}
+</style>
+</head>
+<body class="locked">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<main>
+  <!-- Plate I -->
+  <section id="open" data-song="saiyaara">
+    <div class="open-inner">
+      <svg id="open-lines" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+      <button id="first-star" aria-label="Light the first star and begin">
+        <span class="ring"></span><span class="spike"></span><span class="spike h"></span><span class="core breathe"></span>
+      </button>
+      <p class="tap-hint hand">tap the star</p>
+      <div class="title-block">
+        <p class="plate-no">Plate I</p>
+        <h1>A little universe <span class="hand">called us</span></h1>
+        <div class="intro" id="intro"></div>
+        <div class="scroll-cue hand">scroll down slowly<i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plate II -->
+  <section class="plate" id="memories" data-song="moonlight">
+    <header class="plate-head">
+      <p class="plate-no">Plate II</p>
+      <h2>Constellations of memories</h2>
+      <p class="hand" id="mem-intro"></p>
+    </header>
+    <div id="gallery">
+      <svg id="path" aria-hidden="true"></svg>
+    </div>
+    <div class="far" id="far">
+      <svg aria-label="All of our memories as one constellation"></svg>
+      <p>all of it, from far away</p>
+    </div>
+  </section>
+
+  <!-- Plate III -->
+  <section class="plate" id="little" data-song="moonlight">
+    <header class="plate-head">
+      <p class="plate-no">Plate III</p>
+      <h2>The little things</h2>
+    </header>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <!-- Plate IV -->
+  <section class="plate" id="letter" data-song="rest">
+    <header class="plate-head">
+      <p class="plate-no">Plate IV</p>
+      <h2>A letter across time</h2>
+      <p class="hand">one for now, one for later</p>
+    </header>
+    <div class="letter-wrap">
+      <div class="envelope" id="envelope">
+        <div class="env-top">
+          <div class="seal" aria-hidden="true">S</div>
+          <p class="for">For Sarrah</p>
+          <p class="when">for the new year, and for any day you need it</p>
+          <button class="open-btn" id="open-letter" aria-expanded="false">Open the letter</button>
+        </div>
+        <div class="letter-body"><div><div class="letter-text" id="letter-text"></div></div></div>
+      </div>
+      <div class="capsule" id="capsule">
+        <h3>Sealed until 1 January 2028</h3>
+        <p class="count" id="capsule-count"></p>
+        <button id="capsule-btn">Try to open it</button>
+        <p class="reply" id="capsule-reply" aria-live="polite"></p>
+        <div class="later" id="capsule-later"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plate V -->
+  <section class="plate" id="unwritten" data-song="ordinary">
+    <header class="plate-head">
+      <p class="plate-no">Plate V</p>
+      <h2>The unwritten constellations</h2>
+      <p class="hand">empty on purpose. tap one.</p>
+    </header>
+    <div class="future" id="future"></div>
+    <form class="add" id="add">
+      <label for="wish">Add a star of your own</label>
+      <div class="row"><input id="wish" maxlength="80" placeholder="something you want us to do" autocomplete="off"><button type="submit">Add it</button></div>
+      <small id="add-msg">It stays on this phone.</small>
+    </form>
+    <div class="closing" id="closing">
+      <svg id="closing-map" aria-hidden="true"></svg>
+      <p class="map-key hand">the solid stars are us so far. the dotted ones are still to come.</p>
+      <div id="closing-text"></div>
+    </div>
+  </section>
+</main>
+<footer>A little universe called us. Volume one, 2026.</footer>
+
+<div id="player" aria-live="polite">
+  <div class="np" id="np"></div>
+  <button id="mute" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24" id="mute-icon"></svg></button>
+</div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Memory">
+  <button class="x" aria-label="Close">&times;</button>
+  <button class="prev" aria-label="Previous">&lsaquo;</button>
+  <button class="next" aria-label="Next">&rsaquo;</button>
+  <div class="media"></div>
+  <div class="cap"></div>
+</div>
+
+<script>
+/* =====================================================================
+   EDIT HERE
+   - Photos: put a new file next to this page and change its name below
+     (or save it over the old file with the same name).
+   - Dates, titles and notes are plain text. Leave a field '' to hide it.
+   - Empty stars in Plate V: when one happens, add  photo:'file.jpg'
+     and  date:'...'  to it and it becomes a real memory.
+   ===================================================================== */
+const CONFIG = {
+  songs: {
+    saiyaara: { file:'s-saiyaara.mp3',        title:'Saiyaara',                by:'Tanishk Bagchi, Faheem Abdullah & Arslan Nizami' },
+    moonlight:{ file:'s-moonlight.mp3',       title:'Moonlight',               by:'Ali Gatie' },
+    rest:     { file:'s-rest-of-my-life.mp3', title:'For the Rest of My Life', by:'Maher Zain' },
+    ordinary: { file:'s-ordinary.mp3',        title:'Ordinary',                by:'Alex Warren' }
+  },
+
+  intro: [
+    'Jaan meri,',
+    'this is our first new year as us. I wanted to give you something that wouldn\u2019t get lost in the chat, so I made us a small universe.',
+    'Everything in it is real: our photos, our dates, the things I love about you. There\u2019s also a lot of empty sky left. That part is ours to fill.'
+  ],
+
+  memoriesIntro: 'every star here really happened. tap a photo to see it properly.',
+
+  // look: eyepiece | polaroid | clipping | status | strip | scatter
+  memories: [
+    { month:'October 2026' },
+    { date:'9 October 2026', title:'First light.', look:'eyepiece',
+      note:'our first date. late at night, the car, this view.',
+      items:[ {src:'m01-first-date.jpg', alt:'The view from the car on our first date'} ] },
+    { date:'29 October 2026', title:'The day I asked you properly.', look:'strip',
+      note:'we were already calling each other boyfriend and girlfriend. i just wanted it official.',
+      items:[
+        {video:'v-proposal-day.mp4', poster:'v-proposal-day.jpg', sound:true, ar:'9/16', cap:'showing you off'},
+        {src:'m02-pink-shirt.jpg', ar:'3/4', cap:'still showing you off'},
+        {src:'m05-sea-cafe.jpg', ar:'3/4', cap:'by the sea'},
+        {src:'m04-flowers-car.jpg', ar:'703/1280', cap:'your flowers'},
+        {src:'m06-asleep-grey-tee.jpg', ar:'4/3', cap:'sleepyhead'}
+      ] },
+
+    { month:'November 2026' },
+    { date:'6 November 2026, 10:37 pm', title:'You put us on your status.', look:'status',
+      note:'i screen-recorded it. obviously.',
+      items:[
+        {video:'v-her-status.mp4', poster:'v-her-status.jpg', sound:true, cap:'your status'},
+        {src:'m03-uniqlo-mirror.jpg', ar:'3/4', cap:'the photo'}
+      ] },
+    { date:'12 November 2026', title:'One whole day.', look:'strip',
+      note:'you fell asleep on me twice. i didn\u2019t mind.',
+      items:[
+        {src:'m07-viewpoint.jpg', ar:'3/4', cap:'the view'},
+        {src:'m08-same-path.jpg', ar:'3/4', cap:'same path'},
+        {video:'v-photobooth.mp4', poster:'v-photobooth.jpg', ar:'2/3', cap:'whisper of the wind'},
+        {src:'m09-shoulder-tiles.jpg', ar:'4/3', cap:'asleep, round one'},
+        {src:'m10-asleep-paisley.jpg', ar:'4/3', cap:'round two'},
+        {src:'m11-monkey-story.jpg', ar:'834/1600', cap:'us. and, for some reason, a monkey.'}
+      ] },
+    { date:'13 November 2026', title:'Hand in hand.', look:'polaroid', r:'1.8deg',
+      note:'',
+      items:[ {video:'v-hands.mp4', poster:'v-hands.jpg', sound:true, ar:'9/16', cap:'no caption needed'} ] },
+    { date:'21 November 2026', title:'The cup said thank you.', look:'polaroid', r:'-2.5deg',
+      note:'so do i. for all of it.',
+      items:[ {src:'m14-mccafe-thank-you.jpg', ar:'3/4', cap:'mccaf\u00e9, 21.11'} ] },
+
+    { month:'December 2026' },
+    { date:'2 December 2026', title:'This face.', look:'eyepiece',
+      note:'no notes.',
+      items:[ {src:'m15-glasses-face.jpg', alt:'Sarrah pulling a face in her glasses'} ] },
+    { date:'6 December 2026', title:'Fries, taken very seriously.', look:'polaroid', r:'2deg',
+      note:'',
+      items:[ {src:'m16-fries.jpg', ar:'3/4', cap:'serious business'} ] },
+    { date:'7 December 2026', title:'McDonald\u2019s, again.', look:'clipping', r:'1.5deg',
+      note:'we have a type.',
+      items:[ {src:'m17-mcd-hug.jpg', ar:'4/3', cap:''} ] },
+    { date:'9 December 2026, late', title:'Whatever was so funny, I want more of it.', look:'strip',
+      note:'',
+      items:[
+        {src:'m18-umbrella-laugh.jpg', ar:'4/3', cap:'caught you'},
+        {src:'m20-umbrella-both-laughing.jpg', ar:'3/4', cap:'both of us, gone'},
+        {src:'m19-umbrella-selfie.jpg', ar:'3/4', cap:''},
+        {src:'m21-umbrella-smile.jpg', ar:'3/4', cap:''}
+      ] },
+    { date:'30 December 2026', title:'One of the last of 2026.', look:'polaroid', r:'-1.5deg',
+      note:'tongue out. of course.',
+      items:[ {src:'m23-cap-car.jpg', ar:'3/4', cap:'30.12'} ] },
+
+    { month:'Undated' },
+    { date:'', title:'Found: one girlfriend, in a Nescaf\u00e9 box.', look:'clipping', r:'-2deg',
+      note:'peace sign and everything.',
+      items:[ {src:'m12-nescafe-box.jpg', ar:'888/1600', cap:''} ] },
+    { date:'', title:'Stars I haven\u2019t dated yet.', look:'scatter',
+      note:'they still count.',
+      items:[
+        {src:'m24-flowers-story.jpg', ar:'720/1600', cap:'your story', r:'-3deg'},
+        {src:'m13-orange-vest.jpg', ar:'892/1600', cap:'orange vest', r:'3deg'},
+        {src:'m22-cap-fries.jpg', ar:'3/4', cap:'more fries', r:'-1deg'}
+      ] }
+  ],
+
+  notesTitle: 'Field notes on madam ji',
+  notes: [
+    ['You\u2019re kind, even to people who haven\u2019t been kind to you.', 'i don\u2019t know how you do it'],
+    ['You work hard. You\u2019re determined. Once you decide something, it\u2019s decided.', ''],
+    ['You\u2019re strong. So, so strong.', 'twice, because once isn\u2019t enough'],
+    ['You\u2019re patient, especially with a fool like me.', 'thank you for that one'],
+    ['You still show up on the hard days.', 'every time'],
+    ['You always think of everyone before yourself.', 'let someone think of you first. i volunteer.'],
+    ['You\u2019re stubborn.', 'not a complaint. you call me \u201cthis stubborn boy\u201d, so we\u2019re even.'],
+    ['You notice the small things people do for you.', 'so i\u2019ll keep doing them'],
+    ['All you\u2019ve ever wanted from me is my attention, my loyalty and my presence. You have all three. That isn\u2019t changing.', '']
+  ],
+  notesEnd: 'put them together and it\u2019s you',
+
+  letterDate: '2 January 2027',
+  letter: [
+    'Jaan meri,',
+    'This is our first new year as us, and I wanted to write you something that won\u2019t get lost when the chat scrolls up.',
+    'We started talking in September. Our first date was on the 9th of October, late at night. On the 29th I asked you properly, even though we were already calling each other boyfriend and girlfriend by then. I just wanted it to be official.',
+    'It hasn\u2019t been very long, and it\u2019s already full of things I don\u2019t want to forget.',
+    'Thank you for being patient with me, especially on the days I was being a fool. Thank you for still showing up when things were hard for you. Thank you for caring about me the way you care about everyone: completely, and before yourself.',
+    'On the 9th of November I told you I want us to keep choosing each other. I still mean it. I\u2019m going to keep choosing you, on the easy days and the stubborn ones. I want to grow with you, not just next to you. And I want to be there for you in the ways that matter to you: my attention, my loyalty, my presence.',
+    'I\u2019m excited for everything we haven\u2019t done yet. Most of our universe is still empty sky, and I can\u2019t wait to fill it with you.',
+    'Insha\u2019Allah, this is the first of many.',
+    'Tu meri dil.'
+  ],
+  letterYours: 'Yours,',
+  letterName: 'the fool you call \u201cmy love\u201d',
+
+  capsuleOpens: '2028-01-01T00:00:00+08:00',
+  capsuleNotYet: 'Not yet, jaan meri. You\u2019re good at being patient.',
+  capsuleLetter: [
+    'Jaan meri,',
+    'It\u2019s 2028. If you\u2019re reading this, we made it through another whole year.',
+    'I hope you\u2019re still stubborn, still falling asleep in the car, and still laughing the way you did on the 9th of December.',
+    'Go back and read last year\u2019s letter. I meant every word. Then come and tell me one thing from 2027 you want to keep forever.',
+    '\u2014 still choosing you'
+  ],
+
+  future: [
+    { label:'our next date' },
+    { label:'somewhere neither of us has been' },
+    { label:'a photo of you awake in the car' },
+    { label:'an ordinary tuesday' },
+    { label:'the next time you laugh like 9 december' },
+    { label:'our second new year' },
+    { label:'the big one, insha\u2019allah' },
+    { label:'something we\u2019ll still laugh about when we\u2019re old' }
+  ],
+  closing: [
+    'Most of our universe hasn\u2019t happened yet.',
+    'I\u2019m not in a hurry. I just want to be there for all of it.'
+  ],
+  closingLast: 'happy new year, jaan meri'
+};
+/* ============================ END EDIT ============================ */
+
+document.documentElement.classList.add('js');
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+
+/* ---------- render ---------- */
+$('#intro').innerHTML = CONFIG.intro.map((p,i) => `<p class="${i===0?'to':''}">${esc(p)}</p>`).join('');
+$('#mem-intro').textContent = CONFIG.memoriesIntro;
+
+const lbItems = [];
+function mediaHTML(it, mem){
+  const idx = lbItems.push({it, mem}) - 1;
+  if (it.video) {
+    return `<video src="${esc(it.video)}" poster="${esc(it.poster||'')}" muted loop playsinline preload="none" data-idx="${idx}"></video>` +
+      (it.sound ? `<button class="sound" aria-pressed="false" aria-label="Play this video with sound">tap for sound</button>` : '');
+  }
+  return `<img src="${esc(it.src)}" alt="${esc(it.alt||it.cap||mem.title||'')}" loading="lazy" decoding="async" data-idx="${idx}">`;
+}
+function frameHTML(it, mem, look){
+  const ar = it.ar ? `--ar:${it.ar};` : '';
+  const cap = it.cap ? `<figcaption>${esc(it.cap)}</figcaption>` : '';
+  const m = mediaHTML(it, mem);
+  const idx = lbItems.length - 1;
+  if (look === 'polaroid') return `<figure class="frame polaroid" style="${ar}--r:${mem.r||'-2deg'}" data-idx="${idx}"><div class="pic">${m}</div>${cap || '<figcaption></figcaption>'}</figure>`;
+  if (look === 'clipping' || look === 'scatter' || (look === 'status' && !it.video))
+    return `<figure class="frame clip" style="${ar}--r:${it.r||mem.r||'1.5deg'}" data-idx="${idx}"><span class="tape"></span><div class="paper"><div class="pic">${m}</div></div>${cap}</figure>`;
+  if (look === 'status') return `<figure class="frame status" data-idx="${idx}">${m}${cap}</figure>`;
+  if (look === 'strip') return `<figure class="frame" style="${ar}" data-idx="${idx}">${m}${cap}</figure>`;
+  return `<figure class="frame" data-idx="${idx}">${m}${cap}</figure>`;
+}
+(function renderMemories(){
+  const g = $('#gallery'); let side = 0; let html = '';
+  CONFIG.memories.forEach(mem => {
+    if (mem.month) { html += `<p class="month"><span>${esc(mem.month)}</span></p>`; return; }
+    const r = side++ % 2 ? ' r' : '';
+    const frames = mem.items.map(it => frameHTML(it, mem, mem.look)).join('');
+    const wrap = mem.look === 'strip' ? `<div class="strip">${frames}</div><p class="strip-hint">swipe</p>` : frames;
+    html += `<article class="mem look-${mem.look}${r}">
+      <span class="node"></span>
+      <div class="mem-head">${mem.date?`<time>${esc(mem.date)}</time>`:''}<h3>${esc(mem.title)}</h3></div>
+      <div class="frames">${wrap}</div>
+      ${mem.note?`<p class="mem-note">${esc(mem.note)}</p>`:''}
+    </article>`;
+  });
+  g.insertAdjacentHTML('beforeend', html);
+})();
+
+const STAR = '<svg class="star" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-9 2.2-2.2 9 0 2.2 2.2 0 9-2.2 2.2-9 0-2.2-2.2Z"/></svg>';
+(function renderNotes(){
+  const n = CONFIG.notes;
+  $('#notes').innerHTML = `<h3>${esc(CONFIG.notesTitle)}</h3>` + n.map((e,i) =>
+    `<div class="entry${i===n.length-1?' last':''}">${STAR}<p>${esc(e[0])}${e[1]?`<span class="margin">${esc(e[1])}</span>`:''}</p></div>`).join('') +
+    `<div class="s-shape" id="s-shape"><svg viewBox="0 0 100 130" aria-hidden="true"></svg><p>${esc(CONFIG.notesEnd)}</p></div>`;
+  // nine stars along an S
+  const pts = [[72,16],[48,8],[26,18],[24,40],[46,58],[70,72],[76,98],[56,118],[28,112]];
+  const svg = $('#s-shape svg'); let s = '';
+  for (let i=0;i<pts.length-1;i++){ const [a,b]=pts[i],[c,d]=pts[i+1]; const l=Math.hypot(c-a,d-b).toFixed(1);
+    s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" style="--l:${l};--d:${(i*0.18).toFixed(2)}s"/>`; }
+  s += pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===8?2.6:2}"/>`).join('');
+  svg.innerHTML = s;
+})();
+
+$('#letter-text').innerHTML = `<p class="dateline">${esc(CONFIG.letterDate)}</p>` +
+  CONFIG.letter.map((p,i,arr)=>`<p class="${i===0||i===arr.length-1?'greet':''}">${esc(p)}</p>`).join('') +
+  `<div class="sign"><p class="yours">${esc(CONFIG.letterYours)}</p><p class="name">${esc(CONFIG.letterName)}</p></div>`;
+$('#capsule-later').innerHTML = CONFIG.capsuleLetter.map(p=>`<p>${esc(p)}</p>`).join('');
+$('#closing-text').innerHTML = CONFIG.closing.map(p=>`<p>${esc(p)}</p>`).join('') + `<p class="last">${esc(CONFIG.closingLast)}</p>`;
+
+/* ---------- sky ---------- */
+const sky = $('#sky'), sctx = sky.getContext('2d');
+let stars = [], W=0, H=0, DPR=1;
+function seedRand(seed){ return () => (seed = (seed*16807) % 2147483647) / 2147483647; }
+function buildSky(){
+  DPR = Math.min(2, devicePixelRatio||1); W = innerWidth; H = innerHeight;
+  sky.width = W*DPR; sky.height = H*DPR; sctx.setTransform(DPR,0,0,DPR,0,0);
+  const rnd = seedRand(2027); const n = Math.round(W*H/2600);
+  stars = Array.from({length:n}, () => ({ x:rnd()*W, y:rnd()*H*3, r: rnd()<.08 ? 1.3+rnd()*.7 : .35+rnd()*.75,
+    z: .02 + rnd()*.08, p: rnd()*6.28, s: .4 + rnd()*1.2, w: rnd()<.18 }));
+}
+function drawSky(t){
+  const g = sctx.createRadialGradient(W*.75, H*.15, 0, W*.75, H*.15, Math.max(W,H)*.9);
+  g.addColorStop(0,'#1d2052'); g.addColorStop(.45,'#131942'); g.addColorStop(1,'#0b0f2a');
+  sctx.fillStyle = g; sctx.fillRect(0,0,W,H);
+  const g2 = sctx.createRadialGradient(W*.1, H*.95, 0, W*.1, H*.95, W*.9);
+  g2.addColorStop(0,'rgba(74,65,112,.35)'); g2.addColorStop(1,'rgba(74,65,112,0)');
+  sctx.fillStyle = g2; sctx.fillRect(0,0,W,H);
+  const sy = scrollY;
+  for (const s of stars){
+    let y = (s.y - sy*s.z) % (H*3); if (y<0) y += H*3; if (y > H) continue;
+    const a = reduce ? .7 : .45 + .55*Math.abs(Math.sin(s.p + t*.0006*s.s));
+    sctx.globalAlpha = a; sctx.fillStyle = s.w ? '#ffe9bd' : '#e9e6ff';
+    sctx.beginPath(); sctx.arc(s.x, y, s.r, 0, 6.2832); sctx.fill();
+  }
+  sctx.globalAlpha = 1;
+}
+let skyRaf = 0, lastT = 0;
+function skyLoop(t){ if (t - lastT > 33) { drawSky(t); lastT = t; } skyRaf = requestAnimationFrame(skyLoop); }
+buildSky(); drawSky(0);
+if (!reduce) skyRaf = requestAnimationFrame(skyLoop); else addEventListener('scroll', () => drawSky(0), {passive:true});
+addEventListener('resize', () => { buildSky(); drawSky(performance.now()); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) cancelAnimationFrame(skyRaf); else if (!reduce) skyRaf = requestAnimationFrame(skyLoop);
+});
+
+/* ---------- opening ---------- */
+(function openLines(){
+  const pts = [[0,0],[-30,-34],[-66,-40],[-88,-8],[34,-20],[58,-52],[90,-40],[30,36],[4,70],[52,64]];
+  const edges = [[0,1],[1,2],[2,3],[0,4],[4,5],[5,6],[0,7],[7,8],[7,9]];
+  let s = '';
+  edges.forEach(([a,b],i)=>{ const [x1,y1]=pts[a],[x2,y2]=pts[b]; const l=Math.hypot(x2-x1,y2-y1).toFixed(1);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="--l:${l};--d:${(.35+i*.12).toFixed(2)}s"/>`; });
+  s += pts.slice(1).map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3===0?1.5:1}" style="--d:${(.45+i*.12).toFixed(2)}s"/>`).join('');
+  $('#open-lines').innerHTML = s;
+})();
+$('#first-star').addEventListener('click', () => {
+  if (document.body.classList.contains('started')) return;
+  document.body.classList.add('started');
+  document.body.classList.remove('locked');
+  Music.start('saiyaara');
+  setTimeout(() => layoutPath(), 400);
+});
+
+/* ---------- constellation path ---------- */
+const pathSvg = $('#path'), gallery = $('#gallery');
+let nodes = [], segs = [], galTop = 0;
+function layoutPath(){
+  const gr = gallery.getBoundingClientRect();
+  galTop = gr.top + scrollY;
+  const w = gr.width, h = gallery.offsetHeight;
+  pathSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  nodes = $$('.mem', gallery).map(m => { const r = $('.node', m).getBoundingClientRect();
+    return { x: r.left + r.width/2 - gr.left, y: r.top + r.height/2 - gr.top, bottom: m.offsetTop + m.offsetHeight, mem: m }; });
+  let route = '', drawn = '';
+  const f = v => v.toFixed(1);
+  for (let i=0;i<nodes.length-1;i++){
+    const a = nodes[i], b = nodes[i+1];
+    let y0 = a.bottom + 14, y1 = Math.min(a.bottom + 96, b.y - 16);
+    if (y1 - y0 < 30){ y0 = a.y + (b.y-a.y)*.3; y1 = a.y + (b.y-a.y)*.7; }
+    const k = (y1 - y0) * .6;
+    const d = `M${f(a.x)} ${f(a.y)} L${f(a.x)} ${f(y0)} C${f(a.x)} ${f(y0+k)} ${f(b.x)} ${f(y1-k)} ${f(b.x)} ${f(y1)} L${f(b.x)} ${f(b.y)}`;
+    route += d + ' ';
+    drawn += `<path class="drawn" d="${d}"/>`;
+  }
+  pathSvg.innerHTML = `<path class="route" d="${route}"/>` + drawn;
+  segs = $$('.drawn', pathSvg).map((p,i) => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+    const samp = []; for (let j=0;j<=48;j++){ const l = L*j/48; samp.push([l, p.getPointAtLength(l).y]); }
+    return {p, L, samp, a:nodes[i], b:nodes[i+1]}; });
+  onScroll(); drawFar();
+}
+function drawnLength(s, cy){
+  const S = s.samp; if (cy <= S[0][1]) return 0; if (cy >= S[S.length-1][1]) return s.L;
+  for (let j=1;j<S.length;j++){ if (S[j][1] >= cy){ const [l0,y0] = S[j-1], [l1,y1] = S[j]; return l0 + (l1-l0)*((cy-y0)/((y1-y0)||1)); } }
+  return s.L;
+}
+function onScroll(){
+  const cursor = scrollY + innerHeight*.62 - galTop;
+  nodes.forEach(n => { if (cursor >= n.y - 4) n.mem.classList.add('lit'); });
+  segs.forEach(s => { s.p.style.strokeDashoffset = s.L - drawnLength(s, cursor); });
+}
+let ticking = false;
+addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, {passive:true});
+let relayT; new ResizeObserver(() => { clearTimeout(relayT); relayT = setTimeout(layoutPath, 120); }).observe(gallery);
+addEventListener('load', layoutPath);
+
+/* far map: every memory as one constellation, laid out by date (left to right) */
+const MONTHS = {january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
+function dayOf(str){
+  const m = String(str||'').toLowerCase().match(/(?:(\d{1,2})\s+)?(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{4})/);
+  if (!m) return null;
+  return Date.UTC(+m[3], MONTHS[m[2]], m[1] ? +m[1] : 15) / 864e5;
+}
+function shape(nMem, nFuture){
+  const mems = CONFIG.memories.filter(m => !m.month);
+  const rnd = seedRand(4242);
+  let t = mems.map(m => dayOf(m.date));
+  const first = t.find(v => v !== null) || 0;
+  let last = first;
+  t = t.map(v => { if (v === null) v = last + 6; last = Math.max(last, v); return v - first; });
+  const T = []; let x = -99;
+  for (let i=0;i<nMem + nFuture;i++){
+    const tx = i < nMem ? t[i] : t[nMem-1] + (i-nMem+1) * 10;
+    x = Math.max(tx, x + 4.5); T.push(x);
+  }
+  // a spiral growing out of the first star: later memories sit further out
+  return T.map(tt => { const th = -1.9 + tt*.06 + (rnd()-.5)*.22, r = 4 + tt*.58 + (rnd()-.5)*8;
+    return [Math.cos(th)*r, Math.sin(th)*r]; });
+}
+function fit(P, w, h, pad){
+  const xs = P.map(p=>p[0]), ys = P.map(p=>p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sc = Math.min((w-2*pad)/((x1-x0)||1), (h-2*pad)/((y1-y0)||1));
+  const ox = (w - (x1-x0)*sc)/2, oy = (h - (y1-y0)*sc)/2;
+  return P.map(([x,y]) => [ox + (x-x0)*sc, oy + (y-y0)*sc]);
+}
+function drawFar(){
+  if (!nodes.length) return;
+  const svg = $('#far svg');
+  const P = fit(shape(nodes.length, 0), 200, 160, 12);
+  svg.setAttribute('viewBox','0 0 200 160');
+  let s = '';
+  for (let i=0;i<P.length-1;i++) s += `<line x1="${P[i][0].toFixed(1)}" y1="${P[i][1].toFixed(1)}" x2="${P[i+1][0].toFixed(1)}" y2="${P[i+1][1].toFixed(1)}"/>`;
+  s += P.map(([x,y],i)=>{ const t = esc($('h3',nodes[i].mem).textContent);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i===0?2.8:2}" data-i="${i}" tabindex="0" role="button" aria-label="Go to ${t}"><title>${t}</title></circle>`; }).join('');
+  svg.innerHTML = s;
+  drawClosing();
+}
+$('#far svg').addEventListener('click', e => { const c = e.target.closest('circle'); if (!c) return; nodes[+c.dataset.i].mem.scrollIntoView({behavior: reduce?'auto':'smooth', block:'center'}); });
+$('#far svg').addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' '){ e.preventDefault(); e.target.dispatchEvent(new Event('click',{bubbles:true})); } });
+
+/* ---------- little things ---------- */
+const seenIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add(e.target.id==='s-shape'?'on':'seen'); seenIO.unobserve(e.target); } }), {rootMargin:'0px 0px -18% 0px'});
+$$('.entry').forEach(e => seenIO.observe(e)); seenIO.observe($('#s-shape'));
+
+/* ---------- letter + capsule ---------- */
+$('#open-letter').addEventListener('click', e => {
+  const env = $('#envelope'), open = !env.classList.contains('open');
+  env.classList.toggle('open', open);
+  e.currentTarget.textContent = open ? 'Fold it back' : 'Open the letter';
+  e.currentTarget.setAttribute('aria-expanded', open);
+});
+(function capsule(){
+  const opens = new Date(CONFIG.capsuleOpens).getTime();
+  const days = Math.ceil((opens - Date.now())/864e5);
+  const cap = $('#capsule');
+  if (days <= 0){ cap.classList.add('opened'); $('#capsule-count').textContent = 'It\u2019s time.'; $('#capsule-btn').remove(); return; }
+  $('#capsule-count').textContent = days === 1 ? '1 day to go' : `${days} days to go`;
+  $('#capsule-btn').addEventListener('click', () => {
+    cap.classList.remove('shake'); void cap.offsetWidth; cap.classList.add('shake');
+    $('#capsule-reply').textContent = CONFIG.capsuleNotYet;
+  });
+})();
+
+/* ---------- unwritten stars ---------- */
+const WKEY = 'little-universe-wishes';
+function loadWishes(){ try { return JSON.parse(localStorage.getItem(WKEY) || '[]'); } catch(e){ return []; } }
+function saveWishes(w){ try { localStorage.setItem(WKEY, JSON.stringify(w)); return true; } catch(e){ return false; } }
+function slotHTML(f, i){
+  const r = ((i*37)%7 - 3) * .8;
+  const filled = !!f.photo;
+  return `<button class="slot${filled?' filled':''}" style="--r:${r}deg" aria-label="${esc(f.label)}${filled?'':', not yet'}">
+    <div class="pf"><div class="hole">${filled?`<img src="${esc(f.photo)}" alt="${esc(f.label)}" loading="lazy">`:'<span class="mini"></span><span class="not-yet">not yet</span>'}</div>
+    <span class="label">${esc(f.label)}${f.date?`<br>${esc(f.date)}`:''}</span></div></button>`;
+}
+function renderFuture(){
+  const all = CONFIG.future.concat(loadWishes().map(l => ({label:l, mine:true})));
+  $('#future').innerHTML = all.map(slotHTML).join('');
+  drawClosing();
+}
+$('#future').addEventListener('click', e => { const s = e.target.closest('.slot'); if (s && !s.classList.contains('filled')) s.classList.toggle('waiting'); });
+$('#add').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#wish').value.trim(); if (!v) return;
+  const w = loadWishes(); w.push(v); const ok = saveWishes(w);
+  if (!ok) CONFIG.future.push({label:v});
+  renderFuture(); $('#wish').value = '';
+  const msg = encodeURIComponent('New star for our universe: ' + v);
+  $('#add-msg').innerHTML = `Added. ${ok?'It stays on this phone. ':''}<a href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">Send it to me</a>`;
+});
+function drawClosing(){
+  if (!nodes.length) return;
+  const nm = nodes.length, nf = $$('.slot').length;
+  const P = fit(shape(nm, nf), 240, 240, 10);
+  const svg = $('#closing-map'); svg.setAttribute('viewBox','0 0 240 240');
+  let s = '';
+  for (let i=0;i<P.length-1;i++){ const cls = i+1 < nm ? 'l' : 'fl';
+    s += `<line class="${cls}" x1="${P[i][0].toFixed(1)}" y1="${P[i][1].toFixed(1)}" x2="${P[i+1][0].toFixed(1)}" y2="${P[i+1][1].toFixed(1)}"/>`; }
+  s += P.map(([x,y],i)=> i < nm ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.9" fill="#fff3d6"/>` : `<circle class="f" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4"/>`).join('');
+  svg.innerHTML = s;
+}
+renderFuture();
+
+/* ---------- music ---------- */
+const Music = (() => {
+  const A = new Audio(); A.preload = 'auto';
+  const songs = CONFIG.songs, pos = {}, ok = {};
+  let cur = null, started = false, muted = false, ducked = false, token = 0;
+  Object.entries(songs).forEach(([k,s]) => { const t = new Audio(); t.preload = 'metadata';
+    t.addEventListener('loadedmetadata', () => ok[k] = true); t.addEventListener('error', () => ok[k] = false); t.src = s.file; });
+  const canFade = (() => { const t = new Audio(); t.volume = .5; return t.volume === .5; })();
+  function fade(to, ms){ return new Promise(res => { if (!canFade || reduce){ A.volume = to; return res(); }
+    const from = A.volume, t0 = performance.now(); (function step(t){ const f = clamp((t-t0)/ms,0,1); A.volume = from + (to-from)*f; f<1 ? requestAnimationFrame(step) : res(); })(t0); }); }
+  function label(){ const s = songs[cur]; if (!s) return; $('#np').innerHTML = `<em>${esc(s.title)}</em> <span>${esc(s.by)}</span>`; }
+  async function go(k){
+    if (!songs[k] || k === cur || ok[k] === false) return;
+    const my = ++token;
+    if (cur) { pos[cur] = A.currentTime; if (!A.paused) await fade(0, 500); if (my !== token) return; }
+    cur = k; label();
+    A.src = songs[k].file;
+    A.addEventListener('loadedmetadata', () => { try { A.currentTime = pos[k] || 0; } catch(e){} }, {once:true});
+    A.volume = canFade ? 0 : 1;
+    if (!muted && !ducked) { A.play().then(() => fade(1, 900)).catch(() => {}); }
+  }
+  A.addEventListener('ended', () => { pos[cur] = 0; A.currentTime = 0; A.play().catch(()=>{}); });
+  function start(k){ started = true; $('#player').classList.add('show'); go(k); }
+  function setMuted(m){ muted = m; const b = $('#mute'); b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', m ? 'Play music' : 'Mute music');
+    $('#mute-icon').innerHTML = m ? '<path d="M8 5v14l11-7z"/>' : '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>';
+    if (m) A.pause(); else if (!ducked && started) A.play().catch(()=>{}); }
+  function duck(on){ ducked = on; if (on) A.pause(); else if (!muted && started) A.play().catch(()=>{}); }
+  document.addEventListener('visibilitychange', () => { if (!started) return; if (document.hidden) A.pause(); else if (!muted && !ducked) A.play().catch(()=>{}); });
+  return { start, go, setMuted, duck, get started(){ return started; }, get muted(){ return muted; } };
+})();
+$('#mute').addEventListener('click', () => Music.setMuted(!Music.muted));
+Music.setMuted(false);
+
+const secIO = new IntersectionObserver(es => {
+  if (!Music.started) return;
+  let best = null, bestScore = 0;
+  $$('section[data-song]').forEach(s => { const r = s.getBoundingClientRect();
+    const vis = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
+    const score = vis / Math.min(innerHeight, r.height || 1); if (score > bestScore){ bestScore = score; best = s; } });
+  if (best && bestScore > .35) Music.go(best.dataset.song);
+}, {threshold:[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});
+$$('section[data-song]').forEach(s => secIO.observe(s));
+
+/* ---------- videos ---------- */
+let loudVideo = null;
+function quiet(v){ if (!v) return; v.muted = true; const b = v.parentElement.querySelector('.sound') || v.closest('.frame')?.querySelector('.sound');
+  if (b){ b.setAttribute('aria-pressed','false'); b.textContent = 'tap for sound'; } if (loudVideo === v){ loudVideo = null; Music.duck(false); } }
+const vidIO = new IntersectionObserver(es => es.forEach(e => { const v = e.target;
+  if (e.isIntersecting){ if (v.preload === 'none') v.preload = 'auto'; v.play().catch(()=>{}); }
+  else { v.pause(); quiet(v); } }), {threshold:.35});
+$$('#gallery video').forEach(v => vidIO.observe(v));
+gallery.addEventListener('click', e => {
+  const b = e.target.closest('.sound');
+  if (b){ e.stopPropagation(); const v = b.closest('.frame').querySelector('video');
+    if (v.muted){ if (loudVideo && loudVideo !== v) quiet(loudVideo); v.muted = false; v.currentTime = 0; v.play().catch(()=>{}); loudVideo = v; Music.duck(true);
+      b.setAttribute('aria-pressed','true'); b.textContent = 'sound on'; }
+    else quiet(v);
+    return; }
+  const f = e.target.closest('.frame'); if (f) openLB(+f.dataset.idx);
+});
+
+/* ---------- lightbox ---------- */
+const lb = $('#lb'); let lbi = 0, lbFrom = null;
+function openLB(i){ lbFrom = document.activeElement; if (loudVideo) quiet(loudVideo); showLB(i); lb.classList.add('on'); document.body.style.overflow = 'hidden'; $('.x', lb).focus(); }
+function showLB(i){
+  lbi = (i + lbItems.length) % lbItems.length; const {it, mem} = lbItems[lbi];
+  const media = $('.media', lb); const old = $('video', media); if (old){ old.pause(); Music.duck(false); }
+  if (it.video){ media.innerHTML = `<video src="${esc(it.video)}" poster="${esc(it.poster||'')}" controls playsinline autoplay></video>`; if (it.sound) Music.duck(true); }
+  else media.innerHTML = `<img src="${esc(it.src)}" alt="${esc(it.alt||it.cap||mem.title)}">`;
+  $('.cap', lb).innerHTML = `${mem.date?`<time>${esc(mem.date)}</time>`:''}<b>${esc(mem.title)}</b>${it.cap?`<span class="hand">${esc(it.cap)}</span>`:''}`;
+}
+function closeLB(){ const v = $('video', lb); if (v){ v.pause(); Music.duck(false); } $('.media', lb).innerHTML = ''; lb.classList.remove('on'); document.body.style.overflow = ''; if (lbFrom) lbFrom.focus(); }
+$('.x', lb).addEventListener('click', closeLB);
+$('.prev', lb).addEventListener('click', () => showLB(lbi-1));
+$('.next', lb).addEventListener('click', () => showLB(lbi+1));
+lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.contains('media')) closeLB(); });
+addEventListener('keydown', e => { if (!lb.classList.contains('on')) return;
+  if (e.key === 'Escape') closeLB(); if (e.key === 'ArrowLeft') showLB(lbi-1); if (e.key === 'ArrowRight') showLB(lbi+1); });
+let tx = 0; lb.addEventListener('touchstart', e => tx = e.touches[0].clientX, {passive:true});
+lb.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) showLB(lbi + (dx < 0 ? 1 : -1)); });
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
